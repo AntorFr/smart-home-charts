@@ -1,0 +1,15 @@
+apiVersion: v2
+name: eva
+description: Eva — voice coach for yoga sessions (dependency-free Python server and installable web app).
+type: application
+version: 0.1.0
+appVersion: "0.34.0"
+home: https://github.com/AntorFr/eva
+sources:
+  - https://github.com/AntorFr/eva
+maintainers:
+  - name: AntorFr
+dependencies:
+  - name: common
+    repository: https://antorfr.github.io/smart-home-charts
+    version: 4.10.1

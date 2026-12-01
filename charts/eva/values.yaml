@@ -1,0 +1,84 @@
+# Default values for eva. Real deployment values (image tag, pull secret,
+# ingress host, persistence path) are overridden at the cluster level
+# (k8s-home-lab valuesContent).
+#
+# The app has NO login: whoever reaches it can read and edit every session.
+# Keep the ingress on a trusted network (or behind forward auth).
+# On iPhone and iPad, installing it on the home screen, offline mode and
+# keeping the screen awake all require HTTPS with a trusted certificate.
+
+controller:
+  replicas: 1
+  # The server keeps its state in JSON files on a node-bound volume: never run
+  # two pods at once.
+  strategy: Recreate
+
+image:
+  repository: ghcr.io/antorfr/eva
+  tag: "latest" # placeholder; the real version is pinned in k8s-home-lab
+  pullPolicy: IfNotPresent
+
+# The image is private: reference a kubernetes.io/dockerconfigjson secret
+# cluster-side, e.g. [{name: ghcr-pull}].
+imagePullSecrets: []
+
+# The app never talks to the Kubernetes API.
+automountServiceAccountToken: false
+
+env: {}
+
+# A music upload (up to 40 MB) is held in memory while it is written.
+resources:
+  requests:
+    cpu: 20m
+    memory: 96Mi
+  limits:
+    memory: 512Mi
+
+service:
+  main:
+    enabled: true
+    type: ClusterIP
+    ports:
+      http:
+        enabled: true
+        primary: true
+        protocol: TCP
+        port: 8000
+
+ingress:
+  main:
+    enabled: false # enabled at the cluster level (k8s-home-lab)
+
+# Everything users create or upload lives here (sessions, positions, images,
+# voice clips, background music): the only folder to back up. On first start
+# the server copies the bundled library into it. Enabled cluster-side with its
+# hostPath — enabling alone fails the render with "hostPath not set".
+persistence:
+  data:
+    enabled: false
+    type: hostPath
+    mountPath: /donnees
+
+# Same check as the image's HEALTHCHECK: GET /api/etat.
+probes:
+  liveness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /api/etat
+        port: 8000
+      periodSeconds: 30
+      timeoutSeconds: 3
+      failureThreshold: 3
+  readiness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /api/etat
+        port: 8000
+      periodSeconds: 10
+      timeoutSeconds: 3
+      failureThreshold: 3
