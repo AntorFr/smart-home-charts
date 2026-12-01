@@ -1172,6 +1172,26 @@ entries:
   eva:
   - apiVersion: v2
     appVersion: 0.34.0
+    created: "2026-12-01T21:54:14.980271948Z"
+    dependencies:
+    - name: common
+      repository: https://antorfr.github.io/smart-home-charts
+      version: 4.10.1
+    description: Eva — voice coach for yoga sessions (dependency-free Python server
+      and installable web app).
+    digest: 29c853d51bc5b54f8781467b74c6f9549d09b839aa55c23dd736e27db9db2ae0
+    home: https://github.com/AntorFr/eva
+    maintainers:
+    - name: AntorFr
+    name: eva
+    sources:
+    - https://github.com/AntorFr/eva
+    type: application
+    urls:
+    - https://github.com/AntorFr/smart-home-charts/releases/download/eva-0.1.1/eva-0.1.1.tgz
+    version: 0.1.1
+  - apiVersion: v2
+    appVersion: 0.34.0
     created: "2026-12-01T21:48:37.145288117Z"
     dependencies:
     - name: common
@@ -4189,4 +4209,4 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/wyoming-whisper-0.0.2/wyoming-whisper-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-01T21:48:37.145510133Z"
+generated: "2026-12-01T21:54:14.980395091Z"
