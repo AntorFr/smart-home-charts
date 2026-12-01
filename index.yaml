@@ -1169,6 +1169,27 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/engarde-0.1.0/engarde-0.1.0.tgz
     version: 0.1.0
+  eva:
+  - apiVersion: v2
+    appVersion: 0.34.0
+    created: "2026-12-01T21:48:37.145288117Z"
+    dependencies:
+    - name: common
+      repository: https://antorfr.github.io/smart-home-charts
+      version: 4.10.1
+    description: Eva — voice coach for yoga sessions (dependency-free Python server
+      and installable web app).
+    digest: a935a37f4e41ce86e96b046b8e5fe320fd8ef612a13c50f1fee88b2453d20b23
+    home: https://github.com/AntorFr/eva
+    maintainers:
+    - name: AntorFr
+    name: eva
+    sources:
+    - https://github.com/AntorFr/eva
+    type: application
+    urls:
+    - https://github.com/AntorFr/smart-home-charts/releases/download/eva-0.1.0/eva-0.1.0.tgz
+    version: 0.1.0
   fleet-for-esphome:
   - apiVersion: v2
     appVersion: latest
@@ -4168,4 +4189,4 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/wyoming-whisper-0.0.2/wyoming-whisper-0.0.2.tgz
     version: 0.0.2
-generated: "2026-11-12T14:24:52.697704032Z"
+generated: "2026-12-01T21:48:37.145510133Z"
