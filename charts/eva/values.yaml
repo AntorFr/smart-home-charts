@@ -25,6 +25,11 @@ imagePullSecrets: []
 # The app never talks to the Kubernetes API.
 automountServiceAccountToken: false
 
+# Required: the server reads EVA_PORT, EVA_HOTE and EVA_DONNEES. With service
+# links on, the Service named `eva` injects EVA_PORT=tcp://<ip>:8000 and the
+# server crashes at start (int() of that value).
+enableServiceLinks: false
+
 env: {}
 
 # A music upload (up to 40 MB) is held in memory while it is written.
