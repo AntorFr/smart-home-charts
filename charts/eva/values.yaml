@@ -65,14 +65,16 @@ persistence:
     type: hostPath
     mountPath: /donnees
 
-# Same check as the image's HEALTHCHECK: GET /api/etat.
+# Probes fetch a small static file. Not /api/etat (the image's HEALTHCHECK): it
+# returns the whole state (~120 KB), the kubelet reads only the first 10 KB and
+# hangs up, and the server logs a ConnectionResetError traceback for many probes.
 probes:
   liveness:
     enabled: true
     custom: true
     spec:
       httpGet:
-        path: /api/etat
+        path: /manifest.webmanifest
         port: 8000
       periodSeconds: 30
       timeoutSeconds: 3
@@ -82,7 +84,7 @@ probes:
     custom: true
     spec:
       httpGet:
-        path: /api/etat
+        path: /manifest.webmanifest
         port: 8000
       periodSeconds: 10
       timeoutSeconds: 3
