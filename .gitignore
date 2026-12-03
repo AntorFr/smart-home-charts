@@ -3,3 +3,5 @@
 .DS_Store
 *.icloud
 resultats.tap
+# Copie du dernier rapport d’attester, écrite à la racine par la chaîne : jamais versionnée.
+rapport-tests.json
