@@ -2634,6 +2634,38 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/nestor-voice-0.0.1/nestor-voice-0.0.1.tgz
     version: 0.0.1
+  nestor-voice-support:
+  - annotations:
+      artifacthub.io/changes: |-
+        - kind: added
+          description: First chart release
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-04T06:52:55.643596361Z"
+    dependencies:
+    - name: common
+      repository: https://antorfr.github.io/smart-home-charts
+      version: 4.10.1
+    description: Nestor Voice Support — Home Assistant's next-generation voice app,
+      forked to judge custom microWakeWord wake words with their own model and keep
+      their wake word audio for training.
+    digest: 157f7cb3eb7341c00a19e322dba5168aa0db114ab71e5f8e3ce13394274faf8a
+    keywords:
+    - k8s-at-home
+    - home-assistant
+    - voice
+    - wake-word
+    - microwakeword
+    maintainers:
+    - email: contact@antor.fr
+      name: AntorFR
+    name: nestor-voice-support
+    sources:
+    - https://github.com/AntorFr/nestor-voice-support
+    type: application
+    urls:
+    - https://github.com/AntorFr/smart-home-charts/releases/download/nestor-voice-support-0.1.0/nestor-voice-support-0.1.0.tgz
+    version: 0.1.0
   netbootxyz:
   - apiVersion: v2
     appVersion: 0.7.6
@@ -4229,4 +4261,4 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/wyoming-whisper-0.0.2/wyoming-whisper-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-03T20:57:25.454676222Z"
+generated: "2026-12-04T06:52:55.643770342Z"
