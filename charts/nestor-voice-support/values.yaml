@@ -1,0 +1,71 @@
+#
+# IMPORTANT NOTE
+#
+# This chart inherits from our common library chart. You can check the default values/options here:
+# https://github.com/k8s-at-home/library-charts/tree/main/charts/stable/common/values.yaml
+#
+
+controller:
+  replicas: 1
+
+image:
+  # -- image repository (built by the nestor-voice-support code repo, on a tag)
+  repository: ghcr.io/antorfr/nestor-voice-support
+  # -- image tag; placeholder — the real version is pinned at deploy time
+  tag: "latest"
+  # -- image pull policy
+  pullPolicy: IfNotPresent
+
+# -- mDNS cannot be seen from inside the pod network: Home Assistant is given
+# the service's address instead.
+args:
+  - "--no-mdns"
+
+# -- The app reads DRAIN_PORT (and other *_PORT-style settings). Service links
+# would inject DRAIN_PORT=tcp://… if a Service named "drain" ever appeared in
+# the namespace, and the app would fail to start on it.
+enableServiceLinks: false
+
+# -- Non-sensitive environment variables. The drain token (DRAIN_TOKEN) is a
+# secret: give it through externalSecrets, never here.
+env:
+  # -- timezone (containers default to UTC otherwise)
+  TZ: "Europe/Paris"
+  # -- where clips are kept; /data also holds the downloaded speech model
+  CAPTURES_DIR: /data/captures
+  # -- e.g. /data/model/nestor.json: a microWakeWord manifest, its model beside it
+  # JUDGE_MODELS: ""
+
+service:
+  main:
+    enabled: true
+    type: ClusterIP
+    ports:
+      # -- what Home Assistant talks to (HTTP + websocket, unencrypted microphone audio)
+      http:
+        enabled: true
+        primary: true
+        protocol: TCP
+        port: 10900
+      # -- drain API (pull/acknowledge clips) + /model (replace the judge's model)
+      drain:
+        enabled: true
+        protocol: TCP
+        port: 8788
+
+# -- Cluster-internal only: Home Assistant reaches it by service name.
+ingress:
+  main:
+    enabled: false
+
+# -- /data: clips, the judge's model, and the downloaded speech model. The real
+# StorageClass and size are set at deploy time.
+persistence:
+  data:
+    enabled: false
+    type: pvc
+    mountPath: /data
+    storageClass:  # "-" to disable dynamic provisioning
+    accessMode: ReadWriteOnce
+    size: 20Gi
+    retain: true

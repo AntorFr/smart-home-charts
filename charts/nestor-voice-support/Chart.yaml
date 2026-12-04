@@ -1,0 +1,26 @@
+---
+apiVersion: v2
+description: Nestor Voice Support — Home Assistant's next-generation voice app, forked to judge custom microWakeWord wake words with their own model and keep their wake word audio for training.
+name: nestor-voice-support
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - k8s-at-home
+  - home-assistant
+  - voice
+  - wake-word
+  - microwakeword
+maintainers:
+  - name: AntorFR
+    email: contact@antor.fr
+dependencies:
+  - name: common
+    repository: https://antorfr.github.io/smart-home-charts
+    version: 4.10.1
+sources:
+  - https://github.com/AntorFr/nestor-voice-support
+type: application
+annotations:
+  artifacthub.io/changes: |-
+    - kind: added
+      description: First chart release
