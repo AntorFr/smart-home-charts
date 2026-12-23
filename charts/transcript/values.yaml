@@ -1,0 +1,126 @@
+# Valeurs par défaut de transcript. Les valeurs réelles (tag d'image, hôte, TLS,
+# nom du PVC audio, chemins du coffre) sont posées côté cluster (k8s-home-lab).
+# Aucun domaine n'est écrit ici.
+
+controller:
+  replicas: 1
+  # La base SQLite vit sur un volume lié au nœud : jamais deux pods à la fois.
+  strategy: Recreate
+
+image:
+  repository: ghcr.io/antorfr/transcript
+  # Valeur de remplacement : la version réelle est épinglée côté cluster.
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# Image privée : référencer côté cluster un secret kubernetes.io/dockerconfigjson,
+# par exemple [{name: ghcr-pull}].
+imagePullSecrets: []
+
+# Sans cela, Kubernetes injecte une variable <SERVICE>_PORT=tcp://… par service
+# du namespace, qui peut tomber sur un réglage du service (PORT, TRANSCRIPT_*).
+enableServiceLinks: false
+
+automountServiceAccountToken: false
+
+# uid et gid 1000 (l'utilisateur de l'image) ; fsGroup rend les volumes écrivables.
+podSecurityContext:
+  fsGroup: 1000
+securityContext:
+  runAsUser: 1000
+  runAsGroup: 1000
+  runAsNonRoot: true
+
+# Variables d'AD-socle-2. TRANSCRIPT_OIDC_SECRET et TRANSCRIPT_CLE_SESSION sont des
+# secrets : elles viennent d'externalSecrets, jamais d'ici.
+env:
+  TZ: "Europe/Paris"
+  PORT: "8080"
+  TRANSCRIPT_DONNEES: /mnt/data/transcript
+  TRANSCRIPT_AUDIO: /mnt/audio
+  TRANSCRIPT_OIDC_CLIENT_ID: transcript
+  # Adresse publique de la page (d'où le retour OIDC <url>/auth/retour) — requise.
+  TRANSCRIPT_URL_PUBLIQUE: ""
+  # Émetteur OIDC — requis.
+  TRANSCRIPT_OIDC_EMETTEUR: ""
+
+service:
+  main:
+    enabled: true
+    type: ClusterIP
+    ports:
+      http:
+        enabled: true
+        primary: true
+        protocol: TCP
+        port: 8080
+
+# La page de transcript. Hôte et TLS viennent des valeurs du cluster.
+ingress:
+  main:
+    enabled: true
+    hosts: []
+    tls: []
+
+# Sondes de vie et de disponibilité sur /healthz (AD-socle-4 : base et stockage audio).
+probes:
+  liveness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8080
+      initialDelaySeconds: 10
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  readiness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8080
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  startup:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8080
+      periodSeconds: 5
+      timeoutSeconds: 2
+      failureThreshold: 30
+
+persistence:
+  # La base et ses sauvegardes : hostPath, repris à l'identique par un redéploiement.
+  data:
+    enabled: true
+    type: hostPath
+    hostPath: /mnt/data/transcript
+    mountPath: /mnt/data/transcript
+  # Le stockage audio : un PVC existant (AD-12), jamais une StorageClass.
+  audio:
+    enabled: true
+    type: pvc
+    # Nom du PVC existant, posé côté cluster.
+    existingClaim: transcript-audio
+    mountPath: /mnt/audio
+
+# Secrets servis depuis le coffre. Store et chemins viennent des valeurs du cluster.
+externalSecrets:
+  enabled: true
+  # store: openbao-<cluster>
+  storeKind: ClusterSecretStore
+  data:
+    TRANSCRIPT_OIDC_SECRET:
+      key: ""       # chemin du coffre
+      property: ""
+    TRANSCRIPT_CLE_SESSION:
+      key: ""       # chemin du coffre
+      property: ""
