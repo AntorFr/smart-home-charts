@@ -27,6 +27,7 @@ verifie "PVC nommé" g 'claimName: transcript-audio-exemple'
 verifie "fsGroup 1000" g 'fsGroup: 1000'
 verifie "uid 1000" g 'runAsUser: 1000'
 verifie "gid 1000" g 'runAsGroup: 1000'
+verifie "NODE_ENV production" bash -c "grep -A1 'name: NODE_ENV' '$R' | grep -q 'value: production'"
 verifie "Ingress" g '^kind: Ingress'
 verifie "ExternalSecret" g '^kind: ExternalSecret'
 verifie "secrets servis" bash -c "grep -q 'secretKey: TRANSCRIPT_OIDC_SECRET' '$R' && grep -q 'secretKey: TRANSCRIPT_CLE_SESSION' '$R'"

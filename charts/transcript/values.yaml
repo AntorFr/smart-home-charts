@@ -35,6 +35,8 @@ securityContext:
 # secrets : elles viennent d'externalSecrets, jamais d'ici.
 env:
   TZ: "Europe/Paris"
+  # Le service refuse alors de démarrer en bouchon (l'image ne le pose pas).
+  NODE_ENV: production
   PORT: "8080"
   TRANSCRIPT_DONNEES: /mnt/data/transcript
   TRANSCRIPT_AUDIO: /mnt/audio
