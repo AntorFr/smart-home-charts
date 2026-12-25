@@ -1,6 +1,6 @@
 # Status — smart-home-charts
 
-> MàJ : 2026-11-15
+> MàJ : 2026-12-25
 
 **État :** Library chart `common` en 4.10.1 — addon `externalSecrets` avec **groupes
 par consommateur** (`groups.<nom>` → un ExternalSecret `<fullname>-<nom>-secrets`,
@@ -9,6 +9,11 @@ au conteneur concerné (feature née du revert alfred-voice du 2026-07-19). La 4
 corrige la 4.10.0 : séparateurs `---` désormais émis explicitement (le chomping les
 collait à la ligne précédente → documents fusionnés par YAML, objet silencieusement
 pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
+
+**Chart `transcript` 0.2.0** — port `mcp` (`service.main.ports.mcp.port`, 8081 ; variable
+`TRANSCRIPT_PORT_MCP` qui en dérive) au conteneur et au Service, jamais à l'Ingress de la page :
+le MCP ne se joint que par le Service, pour Tessera Guard. `0.2.0` est la version qu'épingle
+`k8s-home-lab` ; la fusion dans `main` la publie.
 
 **Suite de tests (2026-11-15)** — déclarée dans `.sdlc.yaml` (`tests:`), jouée par
 `scripts/suite-attestee.sh` : `helm lint` + `helm template` de chaque chart de `charts/*/` (lint
