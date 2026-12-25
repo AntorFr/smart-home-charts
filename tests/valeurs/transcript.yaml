@@ -1,0 +1,29 @@
+# Valeurs d'exemple : hôte, TLS, PVC audio et coffre sont fictifs.
+imagePullSecrets:
+  - name: ghcr-pull
+env:
+  TRANSCRIPT_URL_PUBLIQUE: "https://transcript.example.test"
+  TRANSCRIPT_OIDC_EMETTEUR: "https://auth.example.test"
+ingress:
+  main:
+    hosts:
+      - host: transcript.example.test
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: transcript-tls
+        hosts:
+          - transcript.example.test
+persistence:
+  audio:
+    existingClaim: transcript-audio-exemple
+externalSecrets:
+  store: openbao-exemple
+  data:
+    TRANSCRIPT_OIDC_SECRET:
+      key: apps/transcript
+      property: oidc_secret
+    TRANSCRIPT_CLE_SESSION:
+      key: apps/transcript
+      property: cle_session
