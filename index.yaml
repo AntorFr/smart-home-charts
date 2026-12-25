@@ -3663,6 +3663,34 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/thaumaton-0.1.0/thaumaton-0.1.0.tgz
     version: 0.1.0
+  transcript:
+  - annotations:
+      artifacthub.io/changes: |-
+        - kind: added
+          description: First chart release
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-25T01:10:09.905570642Z"
+    dependencies:
+    - name: common
+      repository: https://antorfr.github.io/smart-home-charts
+      version: 4.10.1
+    description: Transcript — transcription et relecture des enregistrements audio,
+      derrière l'authentification OIDC de la maison.
+    digest: ff275ef17f56c0a42c0516db7e1d1b62dafdfdbbb0cec5a45fd81dbd4f28e1b0
+    keywords:
+    - transcript
+    - audio
+    maintainers:
+    - email: contact@antor.fr
+      name: AntorFR
+    name: transcript
+    sources:
+    - https://github.com/AntorFr/transcript
+    type: application
+    urls:
+    - https://github.com/AntorFr/smart-home-charts/releases/download/transcript-0.1.0/transcript-0.1.0.tgz
+    version: 0.1.0
   unifi-mcp:
   - apiVersion: v2
     appVersion: 0.23.1
@@ -4261,4 +4289,4 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/wyoming-whisper-0.0.2/wyoming-whisper-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-04T06:52:55.643770342Z"
+generated: "2026-12-25T01:10:09.90584321Z"
