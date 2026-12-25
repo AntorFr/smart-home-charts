@@ -10,10 +10,16 @@ corrige la 4.10.0 : séparateurs `---` désormais émis explicitement (le chompi
 collait à la ligne précédente → documents fusionnés par YAML, objet silencieusement
 pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
 
-**Chart `transcript` 0.2.0** — port `mcp` (`service.main.ports.mcp.port`, 8081 ; variable
-`TRANSCRIPT_PORT_MCP` qui en dérive) au conteneur et au Service, jamais à l'Ingress de la page :
-le MCP ne se joint que par le Service, pour Tessera Guard. `0.2.0` est la version qu'épingle
-`k8s-home-lab` ; la fusion dans `main` la publie.
+**Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
+(port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
+Service. Par défaut l'Ingress ne vise que `http` ; aucune garde ne l'impose : les valeurs du cluster ne
+doivent pas router vers `mcp`. Le Service est `ClusterIP`, sans `NetworkPolicy` : tout pod du cluster
+l'atteint, et seul le jeton d'API exigé par transcript l'ouvre ; Tessera Guard (`k8s-home-lab`) est la
+porte d'entrée de l'extérieur. `0.2.0` est la version qu'épingle `k8s-home-lab` ; la fusion dans `main`
+la publie.
+Rendu : `helm dependency update charts/transcript`, puis `helm template t charts/transcript -f
+tests/valeurs/transcript.yaml` (les valeurs à poser sont commentées dans `values.yaml`). Ses assertions
+(`tests/transcript-chart.test.sh`) ne sont pas jouées par la suite : les lancer à la main.
 
 **Suite de tests (2026-11-15)** — déclarée dans `.sdlc.yaml` (`tests:`), jouée par
 `scripts/suite-attestee.sh` : `helm lint` + `helm template` de chaque chart de `charts/*/` (lint
