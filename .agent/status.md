@@ -13,9 +13,9 @@ pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
 **Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
 (port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
 Service. Par défaut l'Ingress ne vise que `http` ; aucune garde ne l'impose : les valeurs du cluster ne
-doivent pas router vers `mcp`. Le Service est `ClusterIP`, sans `NetworkPolicy` : tout pod du cluster
-l'atteint, et seul le jeton d'API exigé par transcript l'ouvre ; Tessera Guard (`k8s-home-lab`) est la
-porte d'entrée de l'extérieur. `0.2.0` est la version qu'épingle `k8s-home-lab` ; la fusion dans `main`
+doivent pas router vers `mcp`. Le Service est `ClusterIP`, sans `NetworkPolicy` : tout pod du cluster l'atteint ; le port `mcp` ne s'ouvre
+qu'avec un jeton d'API, `http` avec un jeton ou une session (`/healthz` sans rien). De l'extérieur, la page
+et l'API passent par l'Ingress, le MCP seul par Tessera Guard (`k8s-home-lab`). `0.2.0` est la version qu'épingle `k8s-home-lab` ; la fusion dans `main`
 la publie.
 Rendu : `helm dependency update charts/transcript`, puis `helm template t charts/transcript -f
 tests/valeurs/transcript.yaml` (les valeurs à poser sont commentées dans `values.yaml`). Ses assertions
