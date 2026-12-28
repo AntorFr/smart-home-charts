@@ -2,7 +2,7 @@ apiVersion: v2
 name: transcript
 description: Transcript — transcription et relecture des enregistrements audio, derrière l'authentification OIDC de la maison.
 type: application
-version: 0.1.0
+version: 0.2.0
 appVersion: "0.1.0"
 keywords:
   - transcript
@@ -19,4 +19,4 @@ sources:
 annotations:
   artifacthub.io/changes: |-
     - kind: added
-      description: First chart release
+      description: MCP port (8081) on the container and the Service, not routed by the Ingress

@@ -38,6 +38,8 @@ env:
   # Le service refuse alors de démarrer en bouchon (l'image ne le pose pas).
   NODE_ENV: production
   PORT: "8080"
+  # Port de l'entrée MCP (AD-jetons-1) : suit le port `mcp` du Service.
+  TRANSCRIPT_PORT_MCP: "{{ .Values.service.main.ports.mcp.port }}"
   TRANSCRIPT_DONNEES: /mnt/data/transcript
   TRANSCRIPT_AUDIO: /mnt/audio
   TRANSCRIPT_OIDC_CLIENT_ID: transcript
@@ -56,6 +58,11 @@ service:
         primary: true
         protocol: TCP
         port: 8080
+      # Entrée MCP : jointe par le Service dans le cluster, jamais par l'Ingress.
+      mcp:
+        enabled: true
+        protocol: TCP
+        port: 8081
 
 # La page de transcript. Hôte et TLS viennent des valeurs du cluster.
 ingress:

@@ -1,6 +1,6 @@
 # Status — smart-home-charts
 
-> MàJ : 2026-11-15
+> MàJ : 2026-12-25
 
 **État :** Library chart `common` en 4.10.1 — addon `externalSecrets` avec **groupes
 par consommateur** (`groups.<nom>` → un ExternalSecret `<fullname>-<nom>-secrets`,
@@ -9,6 +9,17 @@ au conteneur concerné (feature née du revert alfred-voice du 2026-07-19). La 4
 corrige la 4.10.0 : séparateurs `---` désormais émis explicitement (le chomping les
 collait à la ligne précédente → documents fusionnés par YAML, objet silencieusement
 pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
+
+**Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
+(port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
+Service. Par défaut l'Ingress ne vise que `http` ; aucune garde ne l'impose : les valeurs du cluster ne
+doivent pas router vers `mcp`. Le Service est `ClusterIP`, sans `NetworkPolicy` : tout pod du cluster l'atteint ; le port `mcp` ne s'ouvre
+qu'avec un jeton d'API, `http` avec un jeton ou une session (`/healthz` sans rien). De l'extérieur, la page
+et l'API passent par l'Ingress, le MCP seul par Tessera Guard (`k8s-home-lab`). `0.2.0` est la version qu'épingle `k8s-home-lab` ; la fusion dans `main`
+la publie.
+Rendu : `helm dependency update charts/transcript`, puis `helm template t charts/transcript -f
+tests/valeurs/transcript.yaml` (les valeurs à poser sont commentées dans `values.yaml`). Ses assertions
+(`tests/transcript-chart.test.sh`) ne sont pas jouées par la suite : les lancer à la main.
 
 **Suite de tests (2026-11-15)** — déclarée dans `.sdlc.yaml` (`tests:`), jouée par
 `scripts/suite-attestee.sh` : `helm lint` + `helm template` de chaque chart de `charts/*/` (lint
