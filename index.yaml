@@ -3667,6 +3667,33 @@ entries:
   - annotations:
       artifacthub.io/changes: |-
         - kind: added
+          description: MCP port (8081) on the container and the Service, not routed by the Ingress
+    apiVersion: v2
+    appVersion: 0.1.0
+    created: "2026-12-28T00:47:57.321993747Z"
+    dependencies:
+    - name: common
+      repository: https://antorfr.github.io/smart-home-charts
+      version: 4.10.1
+    description: Transcript — transcription et relecture des enregistrements audio,
+      derrière l'authentification OIDC de la maison.
+    digest: 4361407a9201ca7c273ef123d4c26cdd965df5d45ea6838675a29177eca3b8a8
+    keywords:
+    - transcript
+    - audio
+    maintainers:
+    - email: contact@antor.fr
+      name: AntorFR
+    name: transcript
+    sources:
+    - https://github.com/AntorFr/transcript
+    type: application
+    urls:
+    - https://github.com/AntorFr/smart-home-charts/releases/download/transcript-0.2.0/transcript-0.2.0.tgz
+    version: 0.2.0
+  - annotations:
+      artifacthub.io/changes: |-
+        - kind: added
           description: First chart release
     apiVersion: v2
     appVersion: 0.1.0
@@ -4289,4 +4316,4 @@ entries:
     urls:
     - https://github.com/AntorFr/smart-home-charts/releases/download/wyoming-whisper-0.0.2/wyoming-whisper-0.0.2.tgz
     version: 0.0.2
-generated: "2026-12-25T01:10:09.90584321Z"
+generated: "2026-12-28T00:47:57.322207754Z"
