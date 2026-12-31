@@ -8,7 +8,7 @@
 {{- $controller := default "deployment" $svc.controller -}}
 {{- $profileTag := include "kurrier.stackTag" (dict "root" $root "name" $name "explicit" $svc.image.tag) -}}
 {{- $configMapName := printf "%s-config" $serviceName -}}
-{{- if $svc.configFiles }}
+{{- if and $svc.configFiles (not $svc.configSecret) }}
 ---
 apiVersion: v1
 kind: ConfigMap
@@ -108,8 +108,13 @@ spec:
 {{- end }}
 {{- if $svc.configFiles }}
         - name: config
+{{- if $svc.configSecret }}
+          secret:
+            secretName: {{ $svc.configSecret }}
+{{- else }}
           configMap:
             name: {{ $configMapName }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- else if eq $controller "job" }}
@@ -247,8 +252,13 @@ spec:
 {{- end }}
 {{- if $svc.configFiles }}
         - name: config
+{{- if $svc.configSecret }}
+          secret:
+            secretName: {{ $svc.configSecret }}
+{{- else }}
           configMap:
             name: {{ $configMapName }}
+{{- end }}
 {{- end }}
 {{- end }}
 {{- end }}

@@ -2,7 +2,7 @@
 {{- if .Values.dbInit.enabled }}
 {{- $fullname := include "common.names.fullname" . -}}
 {{- $clusterName := default "db" .Values.database.cnpg.clusterName -}}
-{{- $superuserSecret := printf "%s-cnpg-superuser" $fullname -}}
+{{- $superuserSecret := include "kurrier.superuserSecretName" . -}}
 {{- $database := default "kurrier" .Values.database.cnpg.database -}}
 {{- $sourceTag := default .Values.image.tag .Values.dbInit.tag -}}
 {{- if not $sourceTag -}}

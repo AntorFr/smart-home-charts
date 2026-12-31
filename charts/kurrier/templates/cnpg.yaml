@@ -3,16 +3,12 @@
 {{- $clusterName := default "db" .Values.database.cnpg.clusterName -}}
 {{- $username := default "kurrier" .Values.database.cnpg.username -}}
 {{- $database := default "kurrier" .Values.database.cnpg.database -}}
-{{- $superuserSecret := printf "%s-cnpg-superuser" (include "common.names.fullname" .) -}}
-{{- $appSecret := printf "%s-cnpg-app" (include "common.names.fullname" .) -}}
+{{- $superuserSecret := include "kurrier.superuserSecretName" . -}}
+{{- $appSecret := include "kurrier.appSecretName" . }}
+{{- if not .Values.database.cnpg.existingSuperuserSecret }}
 {{- $superuserPassword := include "kurrier.envValue" (dict "key" "POSTGRES_PASSWORD" "content" .Values.envFile.content) | trim -}}
-{{- $rlsUrl := include "kurrier.envValue" (dict "key" "DATABASE_RLS_URL" "content" .Values.envFile.content) | trim -}}
-{{- $appPassword := include "kurrier.urlPassword" $rlsUrl -}}
 {{- if eq $superuserPassword "" -}}
-{{- fail "database.cnpg requires POSTGRES_PASSWORD in envFile.content" -}}
-{{- end -}}
-{{- if eq $appPassword "" -}}
-{{- fail "database.cnpg requires DATABASE_RLS_URL (postgresql://user:password@host:port/db) in envFile.content" -}}
+{{- fail "database.cnpg requires POSTGRES_PASSWORD in envFile.content, or database.cnpg.existingSuperuserSecret" -}}
 {{- end }}
 ---
 apiVersion: v1
@@ -25,6 +21,13 @@ type: kubernetes.io/basic-auth
 stringData:
   username: postgres
   password: {{ $superuserPassword | quote }}
+{{- end }}
+{{- if not .Values.database.cnpg.existingAppSecret }}
+{{- $rlsUrl := include "kurrier.envValue" (dict "key" "DATABASE_RLS_URL" "content" .Values.envFile.content) | trim -}}
+{{- $appPassword := include "kurrier.urlPassword" $rlsUrl -}}
+{{- if eq $appPassword "" -}}
+{{- fail "database.cnpg requires DATABASE_RLS_URL (postgresql://user:password@host:port/db) in envFile.content, or database.cnpg.existingAppSecret" -}}
+{{- end }}
 ---
 apiVersion: v1
 kind: Secret
@@ -36,6 +39,7 @@ type: kubernetes.io/basic-auth
 stringData:
   username: {{ $username | quote }}
   password: {{ $appPassword | quote }}
+{{- end }}
 ---
 apiVersion: postgresql.cnpg.io/v1
 kind: Cluster
@@ -43,6 +47,10 @@ metadata:
   name: {{ $clusterName }}
   labels:
     {{- include "common.labels" . | nindent 4 }}
+  annotations:
+    # Uninstalling the release must never drop the database: deleting the
+    # Cluster deletes its PVC. A later install adopts the kept object.
+    helm.sh/resource-policy: keep
 spec:
   instances: {{ default 1 .Values.database.cnpg.instances }}
   imageName: {{ .Values.database.cnpg.imageName | quote }}

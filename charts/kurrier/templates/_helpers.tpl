@@ -6,6 +6,15 @@
 {{- end -}}
 {{- end -}}
 
+{{/* CNPG credentials: user-provided Secrets win over the chart-generated ones. */}}
+{{- define "kurrier.superuserSecretName" -}}
+{{- default (printf "%s-cnpg-superuser" (include "common.names.fullname" .)) .Values.database.cnpg.existingSuperuserSecret -}}
+{{- end -}}
+
+{{- define "kurrier.appSecretName" -}}
+{{- default (printf "%s-cnpg-app" (include "common.names.fullname" .)) .Values.database.cnpg.existingAppSecret -}}
+{{- end -}}
+
 {{/* Extract the value of an env key from the compose-style envFile content. */}}
 {{- define "kurrier.envValue" -}}
 {{- $key := .key -}}

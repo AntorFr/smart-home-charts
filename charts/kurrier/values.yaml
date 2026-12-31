@@ -142,7 +142,12 @@ database:
     storage:
       size: 20Gi
       storageClass: local-path
-    # Superuser password comes from POSTGRES_PASSWORD in envFile.content.
+    # Existing kubernetes.io/basic-auth Secrets (username/password), e.g. synced
+    # by External Secrets. Required when envFile.existingSecret is used. Label
+    # them cnpg.io/reload=true so CNPG applies password changes.
+    existingSuperuserSecret: ""
+    existingAppSecret: ""
+    # Otherwise, superuser password comes from POSTGRES_PASSWORD in envFile.content.
     # The app role (owner of the app database) password is parsed from
     # DATABASE_RLS_URL in envFile.content.
     username: kurrier
@@ -254,9 +259,14 @@ stack:
         enabled: true
         type: ClusterIP
       # Baikal preset config (upstream db/init/dav_config/baikal.yaml).
-      # Seeded into the config volume on first start only (Baikal writes to its
-      # config dir at runtime, so it cannot be a read-only configmap mount).
+      # Copied into the config volume on first start, then again whenever the
+      # preset itself changes (checksum kept in .preset.sha256), so rotated
+      # credentials are applied on restart. Baikal writes to its config dir at
+      # runtime, so it cannot be a read-only mount.
+      # To keep it out of the values, set configSecret to an existing Secret
+      # holding baikal.yaml: it replaces the ConfigMap built from configFiles.
       # pgsql_* credentials must match DAV_DATABASE_URL in envFile.content.
+      configSecret: ""
       configFiles:
         preset:
           mountPath: /baikal-preset
@@ -291,7 +301,14 @@ stack:
           command:
             - sh
             - -c
-            - '[ -f /config/baikal.yaml ] || cp /baikal-preset/baikal.yaml /config/baikal.yaml'
+            - |
+              set -e
+              new=$(sha256sum < /baikal-preset/baikal.yaml)
+              old=$(cat /config/.preset.sha256 2>/dev/null || true)
+              if [ ! -f /config/baikal.yaml ] || [ "$new" != "$old" ]; then
+                cp /baikal-preset/baikal.yaml /config/baikal.yaml
+                echo "$new" > /config/.preset.sha256
+              fi
           volumeMounts:
             - name: config
               mountPath: /baikal-preset
