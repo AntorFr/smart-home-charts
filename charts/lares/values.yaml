@@ -1,0 +1,113 @@
+# Valeurs par défaut de lares. Les valeurs réelles (tag d'image, liste des liens,
+# adresses, hôte, TLS, chemin du coffre) sont posées côté cluster (k8s-home-lab).
+# Aucun domaine n'est écrit ici.
+
+# La liste des liens : un texte, posé à l'octet près dans LARES_LIENS. La changer
+# remplace le pod. Vide, le service refuse de démarrer.
+liens: ""
+
+controller:
+  replicas: 1
+  # Le nouvel exemplaire ne prend la place de l'ancien qu'une fois sa liste
+  # acceptée (le défaut de common est Recreate).
+  strategy: RollingUpdate
+
+image:
+  repository: ghcr.io/antorfr/lares
+  # Vide : l'appVersion du chart. La version réelle est épinglée côté cluster.
+  tag: ""
+  pullPolicy: IfNotPresent
+
+# Image privée : référencer côté cluster un secret kubernetes.io/dockerconfigjson,
+# par exemple [{name: ghcr-pull}].
+imagePullSecrets: []
+
+# Sans cela, Kubernetes injecte une variable <SERVICE>_PORT=tcp://… par service
+# du namespace, qui peut tomber sur un réglage du service (LARES_*).
+enableServiceLinks: false
+
+automountServiceAccountToken: false
+
+# uid et gid 65532, l'utilisateur de l'image. Aucun volume : le service n'écrit rien.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  privileged: false
+  capabilities:
+    drop:
+      - ALL
+
+# LARES_OIDC_SECRET est un secret : il vient d'externalSecrets, jamais d'ici.
+env:
+  # Renvoi, et non le texte : common évalue les gabarits d'une variable.
+  LARES_LIENS: '{{ .Values.liens }}'
+  # Adresse de Lares, sans chemin — requise.
+  LARES_ADRESSE: ""
+  # Émetteur OIDC — requis.
+  LARES_OIDC_EMETTEUR: ""
+  LARES_OIDC_CLIENT: lares
+
+service:
+  main:
+    enabled: true
+    type: ClusterIP
+    ports:
+      http:
+        enabled: true
+        primary: true
+        protocol: TCP
+        port: 8080
+
+# La page de Lares. Hôte et TLS viennent des valeurs du cluster.
+ingress:
+  main:
+    enabled: true
+    hosts: []
+    tls: []
+
+# Sondes de vie, de disponibilité et de démarrage sur /sante.
+probes:
+  liveness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /sante
+        port: 8080
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  readiness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /sante
+        port: 8080
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  startup:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /sante
+        port: 8080
+      periodSeconds: 5
+      timeoutSeconds: 2
+      failureThreshold: 30
+
+# Le secret du client OIDC, servi depuis le coffre. Magasin et chemin viennent des
+# valeurs du cluster.
+externalSecrets:
+  enabled: true
+  # store: openbao-<cluster>
+  storeKind: ClusterSecretStore
+  data:
+    LARES_OIDC_SECRET:
+      key: ""       # chemin du coffre
+      property: client_secret
