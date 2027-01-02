@@ -1,6 +1,6 @@
 # Status — smart-home-charts
 
-> MàJ : 2026-12-25
+> MàJ : 2027-01-02
 
 **État :** Library chart `common` en 4.10.1 — addon `externalSecrets` avec **groupes
 par consommateur** (`groups.<nom>` → un ExternalSecret `<fullname>-<nom>-secrets`,
@@ -9,6 +9,17 @@ au conteneur concerné (feature née du revert alfred-voice du 2026-07-19). La 4
 corrige la 4.10.0 : séparateurs `---` désormais émis explicitement (le chomping les
 collait à la ligne précédente → documents fusionnés par YAML, objet silencieusement
 pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
+
+**Chart `lares` 0.1.0** — l'accueil de la maison, sur `common` 4.10.1 : un exemplaire, `RollingUpdate`, port 8080,
+sondes `/sante`, disque en lecture seule. La fusion dans `main` le publie. À poser côté cluster : `liens` (texte, posé
+dans `LARES_LIENS`), `env.LARES_ADRESSE`, `env.LARES_OIDC_EMETTEUR`, `image.tag`, `imagePullSecrets`,
+`ingress.main.hosts` et `tls`, `externalSecrets.store` et `data.LARES_OIDC_SECRET.key`.
+Ses assertions (`tests/lares-chart.test.sh`, `tests/lares-chart-critere.test.sh`) sont hors de la suite : à la main.
+⚠️ `liens` passe par `tpl` et un aller-retour YAML : la suite `<no value>` est effacée, U+0085 devient une espace,
+et U+2028 ou U+2029 dans un texte de plusieurs lignes peuvent faire échouer le rendu (`YAML parse error`). Son format : `tests/valeurs/lares.yaml` (le service ne contrôle que `nom` et `contact` ;
+les règles d'une entrée : `docs/systemes/socle.md`, « Données », d'`AntorFr/lares`, branche `epic/accueil`) ; vide, le chart se rend et le service refuse de démarrer.
+Rendu : `helm dependency update charts/lares`, puis `helm template t charts/lares -f tests/valeurs/lares.yaml`.
+`tests/lares-chart.test.sh` exige la dernière version publiée de `common`.
 
 **Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
 (port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
@@ -23,7 +34,7 @@ tests/valeurs/transcript.yaml` (les valeurs à poser sont commentées dans `valu
 
 **Suite de tests (2026-11-15)** — déclarée dans `.sdlc.yaml` (`tests:`), jouée par
 `scripts/suite-attestee.sh` : `helm lint` + `helm template` de chaque chart de `charts/*/` (lint
-seul pour `common`, library), rapport TAP `resultats.tap`, 103 points, ~6 min (délai 20m). Aucun
+seul pour `common`, library), rapport TAP `resultats.tap`, ~6 min (délai 20m). Aucun
 cluster requis. `lint-test.yaml` est supprimé : plus aucun workflow ne joue la suite ; `ct install`
 et le contrôle d'incrément de version ne sont plus joués nulle part. Piège : un chart qui exige des
 valeurs pour se rendre (`engarde`, `kurrier`) les trouve dans `tests/valeurs/<chart>.yaml`.

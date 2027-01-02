@@ -1,0 +1,21 @@
+apiVersion: v2
+name: lares
+description: Lares — l'accueil de la maison, une page de liens derrière l'authentification OIDC.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - lares
+  - accueil
+maintainers:
+  - name: AntorFR
+dependencies:
+  - name: common
+    repository: https://antorfr.github.io/smart-home-charts
+    version: 4.10.1
+sources:
+  - https://github.com/AntorFr/lares
+annotations:
+  artifacthub.io/changes: |-
+    - kind: added
+      description: First version of the lares chart

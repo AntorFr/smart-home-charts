@@ -1,0 +1,27 @@
+# Valeurs d'exemple : hôte, TLS, coffre et liste des liens sont fictifs.
+imagePullSecrets:
+  - name: ghcr-pull
+liens: |
+  # Liste d'exemple
+  nom: Chez nous
+  contact: Antor
+  liens: []
+env:
+  LARES_ADRESSE: "https://me.example.test"
+  LARES_OIDC_EMETTEUR: "https://auth.example.test"
+ingress:
+  main:
+    hosts:
+      - host: me.example.test
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: lares-tls
+        hosts:
+          - me.example.test
+externalSecrets:
+  store: openbao-exemple
+  data:
+    LARES_OIDC_SECRET:
+      key: oidc/exemple
