@@ -1,6 +1,6 @@
 # Status — smart-home-charts
 
-> MàJ : 2026-12-25
+> MàJ : 2027-01-02
 
 **État :** Library chart `common` en 4.10.1 — addon `externalSecrets` avec **groupes
 par consommateur** (`groups.<nom>` → un ExternalSecret `<fullname>-<nom>-secrets`,
@@ -9,6 +9,14 @@ au conteneur concerné (feature née du revert alfred-voice du 2026-07-19). La 4
 corrige la 4.10.0 : séparateurs `---` désormais émis explicitement (le chomping les
 collait à la ligne précédente → documents fusionnés par YAML, objet silencieusement
 pruné par Helm). Déployé en prod via agent-pod 0.3.1 (alfred).
+
+**Chart `lares` 0.1.0** — l'accueil de la maison, sur `common` 4.10.1 : un exemplaire, `RollingUpdate`, port 8080,
+sondes `/sante`, disque en lecture seule. La fusion dans `main` le publie. À poser côté cluster : `liens` (texte, posé
+dans `LARES_LIENS`), `env.LARES_ADRESSE`, `env.LARES_OIDC_EMETTEUR`, `image.tag`, `imagePullSecrets`,
+`ingress.main.hosts` et `tls`, `externalSecrets.store` et `data.LARES_OIDC_SECRET.key`.
+Ses assertions (`tests/lares-chart.test.sh`, `tests/lares-chart-critere.test.sh`) sont hors de la suite : à la main.
+⚠️ `liens` passe par `tpl` et un aller-retour YAML : la suite `<no value>` est effacée, U+0085 devient une espace,
+U+2028 suivi d'un saut de ligne fait échouer le rendu.
 
 **Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
 (port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
