@@ -16,8 +16,8 @@ dans `LARES_LIENS`), `env.LARES_ADRESSE`, `env.LARES_OIDC_EMETTEUR`, `image.tag`
 `ingress.main.hosts` et `tls`, `externalSecrets.store` et `data.LARES_OIDC_SECRET.key`.
 Ses assertions (`tests/lares-chart.test.sh`, `tests/lares-chart-critere.test.sh`) sont hors de la suite : à la main.
 ⚠️ `liens` passe par `tpl` et un aller-retour YAML : la suite `<no value>` est effacée, U+0085 devient une espace,
-U+2028 n'est pas couvert par les tests. Son format : `tests/valeurs/lares.yaml` (le service en dit les règles,
-`ARCHITECTURE.md` d'`AntorFr/lares`) ; vide, le chart se rend et le service refuse de démarrer.
+et U+2028 suivi d'un autre caractère qu'un saut de ligne, dans un texte de plusieurs lignes, fait échouer le rendu. Son format : `tests/valeurs/lares.yaml` (le service en dit les règles,
+`ARCHITECTURE.md` et `docs/adr/AD-14-liens-dans-un-fichier.md` d'`AntorFr/lares`, branche `epic/accueil`) ; vide, le chart se rend et le service refuse de démarrer.
 Rendu : `helm dependency update charts/lares`, puis `helm template t charts/lares -f tests/valeurs/lares.yaml`.
 `tests/lares-chart.test.sh` exige la dernière version publiée de `common`.
 
