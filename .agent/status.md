@@ -16,7 +16,10 @@ dans `LARES_LIENS`), `env.LARES_ADRESSE`, `env.LARES_OIDC_EMETTEUR`, `image.tag`
 `ingress.main.hosts` et `tls`, `externalSecrets.store` et `data.LARES_OIDC_SECRET.key`.
 Ses assertions (`tests/lares-chart.test.sh`, `tests/lares-chart-critere.test.sh`) sont hors de la suite : à la main.
 ⚠️ `liens` passe par `tpl` et un aller-retour YAML : la suite `<no value>` est effacée, U+0085 devient une espace,
-U+2028 suivi d'un saut de ligne fait échouer le rendu.
+U+2028 n'est pas couvert par les tests. Son format : `tests/valeurs/lares.yaml` (le service en dit les règles,
+`ARCHITECTURE.md` d'`AntorFr/lares`) ; vide, le chart se rend et le service refuse de démarrer.
+Rendu : `helm dependency update charts/lares`, puis `helm template t charts/lares -f tests/valeurs/lares.yaml`.
+`tests/lares-chart.test.sh` exige la dernière version publiée de `common`.
 
 **Chart `transcript` 0.2.0** — la page et l'API de transcript (port 8080, Ingress) et son MCP
 (port `mcp`, `service.main.ports.mcp.port`, 8081 ; `TRANSCRIPT_PORT_MCP` en dérive) au conteneur et au
@@ -31,7 +34,7 @@ tests/valeurs/transcript.yaml` (les valeurs à poser sont commentées dans `valu
 
 **Suite de tests (2026-11-15)** — déclarée dans `.sdlc.yaml` (`tests:`), jouée par
 `scripts/suite-attestee.sh` : `helm lint` + `helm template` de chaque chart de `charts/*/` (lint
-seul pour `common`, library), rapport TAP `resultats.tap`, 103 points, ~6 min (délai 20m). Aucun
+seul pour `common`, library), rapport TAP `resultats.tap`, ~6 min (délai 20m). Aucun
 cluster requis. `lint-test.yaml` est supprimé : plus aucun workflow ne joue la suite ; `ct install`
 et le contrôle d'incrément de version ne sont plus joués nulle part. Piège : un chart qui exige des
 valeurs pour se rendre (`engarde`, `kurrier`) les trouve dans `tests/valeurs/<chart>.yaml`.
