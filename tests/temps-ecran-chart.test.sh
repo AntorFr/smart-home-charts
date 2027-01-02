@@ -74,4 +74,32 @@ helm template t "$CH" -f "$VAL" --set persistence.data.hostPath=/srv/autre >"$TM
 verifie "chemin du volume en valeur" grep -q 'path: /srv/autre' "$TMP/chemin.yaml"
 verifie "aucun domaine dans values.yaml" bash -c "! grep -v '^ *#' '$CH/values.yaml' | grep -v ghcr.io | grep -Eq '[a-z0-9-]+\.(fr|com|net|org|io|lan|local)\b'"
 verifie "défauts sans magasin : échec explicite" bash -c "! helm template t '$CH' >/dev/null 2>&1"
+# --- revue : le rendu relu comme objets (YAML -> JSON par helm, puis jq), et les valeurs de l'Ingress
+mkdir -p "$TMP/json/templates"
+printf 'apiVersion: v2\nname: json\nversion: 0.0.1\n' >"$TMP/json/Chart.yaml"
+printf '{{ range regexSplit "(?m)^---.*$" .Values.doc -1 }}{{ with fromYaml . }}\n---\n{{ toJson . }}\n{{ end }}{{ end }}\n' >"$TMP/json/templates/j.yaml"
+# json <rendu> : un objet JSON par document
+json() { helm template j "$TMP/json" --set-file doc="$1" | grep '^{'; }
+json "$R" >"$TMP/objets.json"
+# vrai <filtre jq> : sur le tableau des objets rendus ($d Deployment, $s Service, $i Ingress, $e ExternalSecret)
+vrai() { jq -se '(map(select(.kind=="Deployment"))[0]) as $d | (map(select(.kind=="Service"))[0]) as $s
+  | (map(select(.kind=="Ingress"))[0]) as $i | (map(select(.kind=="ExternalSecret"))[0]) as $e
+  | $d.spec.template.spec as $p | '"$1" "$TMP/objets.json" >/dev/null; }
+verifie "le service et droits montent le même volume déclaré sur /data" vrai \
+  '[($p.containers + $p.initContainers)[].volumeMounts[] | select(.mountPath=="/data" and (.readOnly|not)) | .name] == ["data","data"] and ([$p.volumes[].name] | index("data") != null)'
+verifie "droits est le seul à pouvoir être root" vrai \
+  '[($p.containers + ($p.initContainers // []))[] | select(.securityContext.runAsUser == 0 or .securityContext.runAsNonRoot != true) | .name] == ["droits"]'
+verifie "le Service vise le port 8090 du conteneur" vrai \
+  '($s.spec.ports[0]) as $sp | $sp.port == 8090 and ([$p.containers[0].ports[] | select(.name == $sp.targetPort) | .containerPort] == [8090])'
+verifie "l'Ingress mène à ce Service" vrai \
+  '[$i.spec.rules[].http.paths[].backend.service | [.name, .port.number]] == [[$s.metadata.name, 8090]]'
+verifie "hôte et TLS de l'Ingress pris des valeurs" vrai \
+  '[$i.spec.rules[].host] == ["temps-ecran.example.test"] and $i.spec.tls == [{"hosts":["temps-ecran.example.test"],"secretName":"temps-ecran-tls"}]'
+verifie "le Secret de l'ExternalSecret est celui que lit le service" vrai \
+  '[$p.containers[0].envFrom[].secretRef.name] == [$e.spec.target.name] and ($e.spec.data == [{"secretKey":"TEMPS_ECRAN_OIDC_SECRET","remoteRef":{"key":"oidc/temps-ecran","property":"client_secret"}}])'
+# sans hôte ni TLS donnés : aucun domaine ne sort des valeurs par défaut
+helm template t "$CH" --set externalSecrets.store=s --set externalSecrets.data.TEMPS_ECRAN_OIDC_SECRET.key=k >"$TMP/defaut.yaml" 2>&1; verifie "rendu par défaut, coffre seul donné" test $? -eq 0
+json "$TMP/defaut.yaml" >"$TMP/objets.json"
+verifie "par défaut : ni hôte, ni TLS, ni adresse" vrai \
+  '([$i.spec.rules[]?.host, $i.spec.tls[]?.hosts[]?] | map(select(. != null and . != "")) == []) and ([$p.containers[0].env[] | select(.name | test("ADRESSE|ACCUEIL|EMETTEUR")) | .value // ""] == ["","",""])'
 [ "$fails" -eq 0 ]
