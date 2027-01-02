@@ -1,0 +1,27 @@
+# Valeurs d'exemple : hôtes, TLS et coffre sont fictifs.
+imagePullSecrets:
+  - name: ghcr-pull
+env:
+  TEMPS_ECRAN_ADRESSE: "https://temps-ecran.example.test"
+  TEMPS_ECRAN_ACCUEIL: "https://me.example.test"
+  TEMPS_ECRAN_OIDC_EMETTEUR: "https://auth.example.test"
+ingress:
+  main:
+    hosts:
+      - host: temps-ecran.example.test
+        paths:
+          - path: /
+            pathType: Prefix
+    tls:
+      - secretName: temps-ecran-tls
+        hosts:
+          - temps-ecran.example.test
+persistence:
+  data:
+    enabled: true
+externalSecrets:
+  store: openbao-exemple
+  data:
+    TEMPS_ECRAN_OIDC_SECRET:
+      key: oidc/temps-ecran
+      property: client_secret

@@ -1,0 +1,5 @@
+{{- /* Sans volume de données, le conteneur `droits` n'a rien à préparer. */ -}}
+{{- if and .Values.initContainers (not .Values.persistence.data.enabled) }}
+{{- $_ := unset .Values.initContainers "droits" }}
+{{- end }}
+{{ include "common.all" . }}

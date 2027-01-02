@@ -1,0 +1,21 @@
+apiVersion: v2
+name: temps-ecran
+description: Temps d'écran — le service de la maison qui suit le temps d'écran des enfants, réservé aux parents.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - temps-ecran
+  - parental-control
+maintainers:
+  - name: AntorFR
+dependencies:
+  - name: common
+    repository: https://antorfr.github.io/smart-home-charts
+    version: 4.10.1
+sources:
+  - https://github.com/AntorFr/temps-ecran
+annotations:
+  artifacthub.io/changes: |-
+    - kind: added
+      description: First release — one replica on port 8090, read-only non-root container, optional hostPath data volume

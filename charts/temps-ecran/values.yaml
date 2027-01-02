@@ -1,0 +1,142 @@
+# Valeurs par défaut de temps-ecran. Les valeurs réelles (tag d'image, hôte, TLS,
+# adresses, coffre, volume) sont posées côté cluster (k8s-home-lab).
+# Aucun domaine n'est écrit ici.
+
+controller:
+  # La base SQLite vit sur le disque du nœud : jamais deux pods à la fois.
+  replicas: 1
+  strategy: Recreate
+
+image:
+  repository: ghcr.io/antorfr/temps-ecran
+  # Valeur de remplacement : la version réelle est épinglée côté cluster.
+  tag: "latest"
+  pullPolicy: IfNotPresent
+
+# Image privée : référencer côté cluster un secret kubernetes.io/dockerconfigjson,
+# par exemple [{name: ghcr-pull}].
+imagePullSecrets: []
+
+# Sans cela, Kubernetes injecte une variable <SERVICE>_PORT=tcp://… par service
+# du namespace, qui peut tomber sur un réglage du service.
+enableServiceLinks: false
+
+automountServiceAccountToken: false
+
+# Le service tourne en 65532, sans privilège, sur un système de fichiers en
+# lecture seule : il n'écrit que dans /data.
+securityContext:
+  runAsUser: 65532
+  runAsGroup: 65532
+  runAsNonRoot: true
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  privileged: false
+  capabilities:
+    drop:
+      - ALL
+
+# fsGroup ne change pas le propriétaire d'un hostPath : ce conteneur, seul en root,
+# donne /data au service. Retiré du rendu quand persistence.data est éteint.
+initContainers:
+  droits:
+    image: busybox:1.37.0
+    command: ["chown", "-R", "65532:65532", "/data"]
+    securityContext:
+      runAsUser: 0
+      runAsGroup: 0
+      runAsNonRoot: false
+      readOnlyRootFilesystem: true
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+        add:
+          - CHOWN
+          # Pour traverser, au redémarrage, les dossiers fermés déjà donnés à 65532.
+          - DAC_READ_SEARCH
+    volumeMounts:
+      - name: data
+        mountPath: /data
+
+# TEMPS_ECRAN_OIDC_SECRET est un secret : il vient d'externalSecrets, jamais d'ici.
+env:
+  TEMPS_ECRAN_DONNEES: /data
+  TEMPS_ECRAN_OIDC_CLIENT: temps-ecran
+  # Adresse publique du service — requise.
+  TEMPS_ECRAN_ADRESSE: ""
+  # Adresse de l'accueil, seule origine admise — requise.
+  TEMPS_ECRAN_ACCUEIL: ""
+  # Émetteur OIDC — requis.
+  TEMPS_ECRAN_OIDC_EMETTEUR: ""
+
+service:
+  main:
+    enabled: true
+    type: ClusterIP
+    ports:
+      http:
+        enabled: true
+        primary: true
+        protocol: TCP
+        port: 8090
+
+# Hôte et TLS viennent des valeurs du cluster.
+ingress:
+  main:
+    enabled: true
+    hosts: []
+    tls: []
+
+probes:
+  liveness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8090
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  readiness:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8090
+      initialDelaySeconds: 0
+      periodSeconds: 10
+      timeoutSeconds: 2
+      failureThreshold: 3
+  startup:
+    enabled: true
+    custom: true
+    spec:
+      httpGet:
+        path: /healthz
+        port: 8090
+      periodSeconds: 5
+      timeoutSeconds: 2
+      failureThreshold: 30
+
+persistence:
+  # La base et ses copies. Éteint par défaut : le cluster l'allume.
+  data:
+    enabled: false
+    type: hostPath
+    hostPath: /mnt/data/temps-ecran/data
+    hostPathType: DirectoryOrCreate
+    mountPath: /data
+
+# Secrets servis depuis le coffre. Magasin et chemin viennent des valeurs du cluster.
+externalSecrets:
+  enabled: true
+  # store: openbao-<cluster>
+  storeKind: ClusterSecretStore
+  data:
+    TEMPS_ECRAN_OIDC_SECRET:
+      key: ""       # chemin du coffre
+      property: ""
